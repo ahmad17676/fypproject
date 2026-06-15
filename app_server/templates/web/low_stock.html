@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Low stock products</h1>
+                <p class="text-muted mb-0">Items at or below their minimum stock level.</p>
+            </div>
+            {% if is_admin %}
+            <a href="{{ url_for('web.admin_inventory') }}" class="btn btn-outline-dark rounded-pill">Admin inventory</a>
+            {% endif %}
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th class="text-end">Stock</th>
+                            <th class="text-end">Min</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td class="fw-medium">{{ p.name }}</td>
+                            <td class="small text-muted">{{ p.category.name if p.category else '—' }}</td>
+                            <td class="text-end fw-bold {% if p.stock <= 0 %}text-danger{% endif %}">{{ p.stock }}</td>
+                            <td class="text-end text-muted">{{ p.min_stock }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-5">No low-stock products right now.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

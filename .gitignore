@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+.env.*
+
+# Database & local data
+*.db
+*.sqlite3
+PyWhatKit_DB.txt
+
+# Logs & temp output
+*.log
+temp_db.txt
+db_res.txt
+db_info.txt
+db_output.txt
+full_errors.txt
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

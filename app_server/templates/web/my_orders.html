@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex align-items-center mb-4">
+        <div class="bg-primary text-white rounded-3 p-3 me-3">
+            <i class="bi bi-box-seam fs-3"></i>
+        </div>
+        <div>
+            <h2 class="fw-bold mb-0">My Purchase History</h2>
+            <p class="text-muted mb-0">Track and manage your online orders</p>
+        </div>
+    </div>
+
+    {% if orders %}
+    <div class="row">
+        {% for order in orders %}
+        <div class="col-12 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <span class="text-muted small d-block">ORDER ID</span>
+                            <span class="fw-bold text-primary">{{ order.id }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted small d-block">DATE PLACED</span>
+                            <span class="fw-bold">{{ order.date.strftime('%d %b, %Y') if order.date else 'N/A' }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted small d-block">TOTAL AMOUNT</span>
+                            <span class="fw-bold">{{ currency }} {{ "{:,.0f}".format(order.final_total) }}</span>
+                            {% if order.discount and order.discount > 0 %}
+                            <br><small class="text-danger fw-bold">Discount: -{{ currency }} {{ "{:,.0f}".format(order.discount) }}</small>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3 text-md-end">
+                            <div class="mb-2">
+                            {% if order.status == 'Online_Pending' %}
+                            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Pending</span>
+                            {% elif order.status == 'Dispatched' %}
+                            <span class="badge bg-info text-white px-3 py-2 rounded-pill">On the Way</span>
+                            {% elif order.status == 'Completed' %}
+                            <span class="badge bg-success text-white px-3 py-2 rounded-pill">Delivered</span>
+                            {% else %}
+                            <span class="badge bg-secondary text-white px-3 py-2 rounded-pill">{{ order.status }}</span>
+                            {% endif %}
+                            </div>
+                            
+                            {% if order.sms_status %}
+                            <div class="small text-muted">
+                                <i class="bi bi-chat-text-fill text-primary"></i> SMS: 
+                                {% if order.sms_status == 'Placed_Sent' %}
+                                    <span class="badge bg-info">Placed ✅</span>
+                                {% elif order.sms_status == 'Approved_Sent' %}
+                                    <span class="badge bg-primary">Approved ✅</span>
+                                {% elif 'Error' in order.sms_status %}
+                                    <span class="badge bg-danger">Error ❌</span>
+                                {% else %}
+                                    <span class="text-muted small">None</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            
+                            <!-- PDF INVOICE BUTTON -->
+                            <div class="mt-2 text-md-end">
+                                <a href="{{ url_for('web.download_invoice', order_id=order.id) }}" target="_blank" class="btn btn-sm btn-outline-danger fw-bold rounded-pill shadow-sm">
+                                    <i class="bi bi-file-earmark-pdf-fill"></i> Download Invoice
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4 bg-light">
+                    <h6 class="fw-bold mb-3">Order Items:</h6>
+                    <div class="list-group list-group-flush rounded-3 border">
+                        {% for item in order.items %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center bg-white py-3">
+                            <div>
+                                <i class="bi bi-check2-circle text-success me-2"></i>
+                                <span class="fw-medium">{{ item.product_name }}</span>
+                                <span class="text-muted mx-2">×</span>
+                                <span class="badge bg-light text-dark">{{ item.quantity }}</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="fw-bold">{{ currency }} {{ "{:,.0f}".format(item.price * item.quantity) }}</span>
+                                {% if order.status == 'Completed' and prod_map and item.product_name in prod_map %}
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#reviewModal-{{ prod_map[item.product_name] }}">
+                                    <i class="bi bi-star-fill text-warning me-1"></i> Review
+                                </button>
+
+                                <!-- Review Modal -->
+                                <div class="modal fade text-start" id="reviewModal-{{ prod_map[item.product_name] }}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border-0 shadow" style="border-radius: 20px;">
+                                            <div class="modal-header border-bottom-0 pb-0">
+                                                <h5 class="modal-title fw-bold">Rate Your Experience</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <form action="{{ url_for('web.add_review', product_id=prod_map[item.product_name]) }}" method="POST">
+                                                <div class="modal-body">
+                                                    <p class="text-muted small mb-4">How was the <strong>{{ item.product_name }}</strong>?</p>
+                                                    <div class="mb-4 text-center">
+                                                        <div class="rating-stars d-inline-flex gap-2 flex-row-reverse">
+                                                            <input type="radio" name="rating" id="star5-{{ prod_map[item.product_name] }}" value="5" class="d-none" required checked>
+                                                            <label for="star5-{{ prod_map[item.product_name] }}" class="fs-2 text-muted" style="cursor: pointer;"><i class="bi bi-star-fill"></i></label>
+                                                            
+                                                            <input type="radio" name="rating" id="star4-{{ prod_map[item.product_name] }}" value="4" class="d-none">
+                                                            <label for="star4-{{ prod_map[item.product_name] }}" class="fs-2 text-muted" style="cursor: pointer;"><i class="bi bi-star-fill"></i></label>
+                                                            
+                                                            <input type="radio" name="rating" id="star3-{{ prod_map[item.product_name] }}" value="3" class="d-none">
+                                                            <label for="star3-{{ prod_map[item.product_name] }}" class="fs-2 text-muted" style="cursor: pointer;"><i class="bi bi-star-fill"></i></label>
+                                                            
+                                                            <input type="radio" name="rating" id="star2-{{ prod_map[item.product_name] }}" value="2" class="d-none">
+                                                            <label for="star2-{{ prod_map[item.product_name] }}" class="fs-2 text-muted" style="cursor: pointer;"><i class="bi bi-star-fill"></i></label>
+                                                            
+                                                            <input type="radio" name="rating" id="star1-{{ prod_map[item.product_name] }}" value="1" class="d-none">
+                                                            <label for="star1-{{ prod_map[item.product_name] }}" class="fs-2 text-muted" style="cursor: pointer;"><i class="bi bi-star-fill"></i></label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-bold">Write a Comment</label>
+                                                        <textarea name="comment" class="form-control" rows="3" placeholder="Tell us what you loved about it..." style="border-radius: 12px;"></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer border-top-0 pt-0">
+                                                    <button type="submit" class="btn btn-dark w-100 rounded-pill py-2 fw-bold">Submit Review</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <img src="https://cdn-icons-png.flaticon.com/512/4076/4076432.png" alt="No Orders"
+            style="width: 150px; opacity: 0.5;">
+        <h3 class="mt-4 fw-bold text-muted">No orders found!</h3>
+        <p class="text-muted">Looks like you haven't ordered anything yet.</p>
+        <a href="/" class="btn btn-primary px-5 py-2 rounded-pill fw-bold mt-3 shadow">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+/* CSS for Hoverable Stars */
+.rating-stars label {
+    transition: 0.2s;
+}
+.rating-stars label:hover,
+.rating-stars label:hover ~ label {
+    color: #ffc107 !important; /* Warning / Gold Color */
+}
+.rating-stars input:checked ~ label {
+    color: #ffc107 !important;
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,16 @@
+{% macro order_status_badge(order) -%}
+    {% set s = order.status or '' %}
+    {% if s == 'Online_Pending' %}
+        <span class="badge bg-warning text-dark">Pending</span>
+    {% elif s == 'Dispatched' %}
+        <span class="badge bg-info">Dispatched</span>
+    {% elif s == 'Completed' %}
+        <span class="badge bg-success">Completed</span>
+    {% elif s == 'Refunded' %}
+        <span class="badge bg-secondary">Refunded</span>
+    {% elif s == 'Cancelled' %}
+        <span class="badge bg-dark">Cancelled</span>
+    {% else %}
+        <span class="badge bg-primary">{{ s }}</span>
+    {% endif %}
+{%- endmacro %}

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="currency" content="{{ currency_code }}">
+    <title>SwiftCart - Premium Tech Store</title>
+    
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-orange: #ff9017;
+            --primary-dark: #111827;
+            --light-bg: #f8f9fa;
+            --border-color: #f0f0f0;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --premium-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            --radius: 12px;
+        }
+
+        body {
+            background-color: #f4f6f8; /* Slightly darker background for contrast */
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Modernized Top Header */
+        .top-header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-brand img {
+            transition: transform 0.3s;
+        }
+        .navbar-brand:hover img {
+            transform: scale(1.1) rotate(-5deg);
+        }
+
+        /* Combined Search & Category */
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            background: var(--light-bg);
+            border-radius: 14px;
+            flex-grow: 1;
+            max-width: 600px;
+            margin: 0 40px;
+            border: 1px solid transparent;
+            transition: 0.3s;
+            overflow: hidden;
+        }
+
+        .search-wrapper:focus-within {
+            background: white;
+            border-color: var(--primary-orange);
+            box-shadow: 0 0 0 4px rgba(255, 144, 23, 0.1);
+        }
+
+        /* Condensed Category Button in Search */
+        .header-cat-btn {
+            background: rgba(0,0,0,0.02);
+            border: none;
+            border-right: 1px solid #e5e7eb;
+            padding: 10px 15px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .header-cat-btn:hover {
+            color: var(--primary-orange);
+            background: rgba(0,0,0,0.05);
+        }
+
+        .search-container {
+            position: relative;
+            flex-grow: 1;
+        }
+
+        .search-box {
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 10px 15px 10px 45px;
+            width: 100%;
+            font-size: 15px;
+            font-weight: 500;
+            outline: none;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+        .header-action-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .action-link {
+            color: var(--text-main);
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 12px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            position: relative;
+        }
+
+        .action-link:hover {
+            background: var(--light-bg);
+            color: var(--primary-orange);
+        }
+
+        .action-link i {
+            font-size: 18px;
+        }
+
+        .action-label {
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: 8px;
+            display: none;
+        }
+
+        @media (min-width: 1200px) {
+            .action-label {
+                display: block;
+            }
+        }
+
+        .btn-cart-orange {
+            background: var(--primary-orange) !important;
+            color: white !important;
+            padding: 8px 16px !important;
+            border-radius: 12px !important;
+        }
+
+        .btn-cart-orange:hover {
+            background: #e57e0b !important;
+        }
+
+        .btn-cart-orange .cart-count {
+            border-color: var(--primary-orange);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: var(--primary-orange);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+        }
+
+        /* Secondary Navigation */
+        .bottom-nav {
+            padding: 8px 0;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-pill-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 10px;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-pill-link:hover, .nav-pill-link.active {
+            color: var(--primary-orange);
+            background: rgba(255, 144, 23, 0.05);
+        }
+
+        /* Cart Drawer Improvements */
+        .offcanvas-cart {
+            width: 450px !important;
+            border-left: none;
+            box-shadow: -20px 0 60px rgba(0,0,0,0.05);
+        }
+
+        .cart-item {
+            padding: 20px;
+            border-radius: 16px;
+            background: var(--light-bg);
+            margin-bottom: 15px;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+
+        .cart-item:hover {
+            border-color: #eee;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+        
+        .hover-orange:hover {
+            color: var(--primary-orange) !important;
+        }
+
+        /* 🌙 Dark Mode Variables & Overrides */
+        body.dark-mode {
+            --light-bg: #1f2937;
+            --border-color: #374151;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            background-color: #111827;
+        }
+
+        body.dark-mode .top-header,
+        body.dark-mode .bottom-nav {
+            background: rgba(17, 24, 39, 0.95);
+        }
+
+        body.dark-mode .premium-card,
+        body.dark-mode .card,
+        body.dark-mode .offcanvas-cart,
+        body.dark-mode .modal-content,
+        body.dark-mode .dropdown-menu,
+        body.dark-mode .list-group-item,
+        body.dark-mode footer,
+        body.dark-mode .wishlist-hero,
+        body.dark-mode .collection-hero {
+            background-color: #1f2937 !important;
+            border-color: #374151 !important;
+            color: var(--text-main) !important;
+        }
+
+        body.dark-mode .dropdown-item { color: #f9fafb; }
+        body.dark-mode .dropdown-item:hover { background-color: #374151; }
+        
+        body.dark-mode .premium-card .card-img,
+        body.dark-mode .cat-circle-img,
+        body.dark-mode .card-media {
+            background: #374151 !important;
+            border-color: #1f2937 !important;
+        }
+
+        body.dark-mode .btn-light {
+            background-color: #374151;
+            border-color: #4b5563;
+            color: white;
+        }
+        body.dark-mode .search-wrapper { background: #1f2937; border-color: #374151; }
+        body.dark-mode .search-wrapper input { color: white; }
+        body.dark-mode .header-cat-btn { color: white; border-color: #374151; }
+        body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, 
+        body.dark-mode h4, body.dark-mode h5, body.dark-mode h6, 
+        body.dark-mode .text-dark { color: #f9fafb !important; }
+
+        body.dark-mode .form-control {
+            background-color: #374151 !important;
+            color: white !important;
+            border-color: #4b5563 !important;
+        }
+        
+        body.dark-mode .nav-pill-link:hover {background: rgba(255, 144, 23, 0.15);}
+
+        /* 📱 Floating WhatsApp Button */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background-color: #25D366;
+            color: #FFF;
+            border-radius: 50px;
+            font-size: 32px;
+            box-shadow: 0px 4px 15px rgba(37, 211, 102, 0.4);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            animation: glowing-wa 2s infinite;
+        }
+        
+        .whatsapp-float:hover {
+            color: white;
+            transform: scale(1.1);
+        }
+
+        @keyframes glowing-wa {
+            0% { box-shadow: 0 0 5px rgba(37, 211, 102, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(37, 211, 102, 0.8), 0 0 30px rgba(37, 211, 102, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(37, 211, 102, 0.5); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <img src="https://img.icons8.com/color/48/shopping-cart-loaded.png" width="32" class="me-2">
+                <span class="fs-4 fw-bold tracking-tight" style="color: var(--primary-dark);">SwiftCart</span>
+            </a>
+ 
+            <div class="search-wrapper d-none d-lg-flex">
+                {% if request.endpoint == 'web.home' %}
+                <div class="dropdown">
+                    <button class="header-cat-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-grid-fill"></i> Categories
+                    </button>
+                    <ul class="dropdown-menu shadow-lg border-0 mt-2 p-2" style="border-radius: 12px; min-width: 200px; z-index: 1100;">
+                        <li><h6 class="dropdown-header small text-uppercase fw-bold text-muted">Shop by Category</h6></li>
+                        {% for cat in categories %}
+                        <li><a class="dropdown-item rounded-3 py-2 fw-bold" href="{{ url_for('web.collection', cat_id=cat.id) }}">{{ cat.name }}</a></li>
+                        {% else %}
+                        <li><p class="dropdown-item text-muted small mb-0">No categories found</p></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                <div class="search-container">
+                    <i class="bi bi-search search-icon"></i>
+                    <input type="text" class="search-box" id="headerSearch" placeholder="Search for premium products...">
+                </div>
+            </div>
+ 
+            <div class="header-action-group">
+                {% if session.username %}
+                <div class="dropdown">
+                    <a href="#" class="action-link dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i>
+                        <span class="action-label">{{ session.username }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 p-2" style="border-radius: 16px;">
+                        {% if is_admin %}
+                        <li><a class="dropdown-item rounded-3 py-2" href="{{ url_for('web.admin_overview') }}"><i class="bi bi-person-badge me-2"></i> Admin Panel</a></li>
+                        {% endif %}
+                        <li><a class="dropdown-item rounded-3 py-2" href="{{ url_for('web.my_orders') }}"><i class="bi bi-bag-check me-2"></i> My Orders</a></li>
+                        <li><a class="dropdown-item rounded-3 py-2" href="{{ url_for('web.my_khata') }}"><i class="bi bi-wallet2 me-2"></i> My Khata</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded-3 py-2 text-danger" href="{{ url_for('web.logout') }}"><i class="bi bi-power me-2"></i> Logout</a></li>
+                    </ul>
+                </div>
+                {% else %}
+                <a href="{{ url_for('web.login') }}" class="action-link">
+                    <i class="bi bi-person"></i>
+                    <span class="action-label">Sign in</span>
+                </a>
+                {% endif %}
+                
+                <a href="#" class="action-link" id="themeToggleBtn">
+                    <i class="bi bi-moon-fill" id="themeIcon"></i>
+                    <span class="action-label" id="themeText">Dark</span>
+                </a>
+
+                <a href="{{ url_for('web.view_wishlist') }}" class="action-link">
+                    <i class="bi bi-heart{% if user_wishlist_ids and user_wishlist_ids|length > 0 %}-fill text-danger{% endif %}"></i>
+                    <span class="action-label">Wishlist</span>
+                </a>
+
+                <a href="#" class="action-link btn-cart-orange" data-bs-toggle="offcanvas" data-bs-target="#cartDrawer">
+                    <i class="bi bi-cart3"></i>
+                    <span class="action-label">Cart</span>
+                    {% if session.cart %}
+                    <span class="cart-count">{{ session.cart|length }}</span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </header>
+ 
+    <nav class="bottom-nav">
+        <div class="container d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-1">
+                <a href="{{ url_for('web.home') }}" class="nav-pill-link {% if request.endpoint == 'web.home' %}active{% endif %}"><i class="bi bi-house-door"></i> Home</a>
+                <a href="{{ url_for('web.collection') }}" class="nav-pill-link {% if request.endpoint == 'web.collection' and not request.args.get('on_sale') %}active{% endif %}"><i class="bi bi-grid"></i> Shop All</a>
+                <a href="{{ url_for('web.collection', on_sale='true') }}" class="nav-pill-link text-danger fw-bold {% if request.args.get('on_sale') == 'true' %}active{% endif %}"><i class="bi bi-lightning-charge-fill"></i> Flash Sale</a>
+                <a href="{{ url_for('web.my_orders') }}" class="nav-pill-link {% if request.endpoint == 'web.my_orders' %}active{% endif %}"><i class="bi bi-box-seam"></i> Track Order</a>
+            </div>
+            <div class="d-none d-md-flex align-items-center gap-4 small fw-bold text-muted">
+                <span><i class="bi bi-globe me-1"></i> EN · {{ currency }} {{ currency_code }}</span>
+                <span class="d-flex align-items-center gap-1">Ship to <img src="https://img.icons8.com/color/48/pakistan.png" width="20"></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="offcanvas offcanvas-end offcanvas-cart" tabindex="-1" id="cartDrawer">
+        <div class="offcanvas-header border-bottom p-4">
+            <h5 class="offcanvas-title fw-bold">My Cart ({{ session.cart|length if session.cart else 0 }})</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body p-4">
+            {% if session.cart %}
+                {% for prod_id, item in session.cart.items() %}
+                <div class="cart-item d-flex gap-3">
+                    <div style="width: 80px; height: 80px; background: white; border-radius: 12px; padding: 10px;">
+                        <img src="{{ url_for('static', filename='uploads/' + (item.image if item.image else 'default.png')) }}" class="img-fluid" style="object-fit: contain; width: 100%; height: 100%;">
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="fw-bold mb-1" style="font-size: 14px;">{{ item.name }}</h6>
+                        <p class="text-muted small mb-1">Qty: {{ item.qty }}</p>
+                        <p class="fw-bold mb-0">{{ currency }} {{ "{:,.0f}".format(item.price * item.qty) }}</p>
+                    </div>
+                    <a href="{{ url_for('web.remove_from_cart', product_id=prod_id) }}" class="text-danger"><i class="bi bi-trash"></i></a>
+                </div>
+                {% endfor %}
+
+                <!-- 🤖 AI Recommendations -->
+                {% if recommendations %}
+                <div class="mt-4 pt-4 border-top">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge" style="background: linear-gradient(135deg, var(--primary-orange), #ff6b6b); color: white;"><i class="bi bi-stars"></i> Smart Picks</span>
+                        <h6 class="fw-bold mb-0" style="font-size: 13px; color: var(--text-muted);">You may also like</h6>
+                    </div>
+                    <div class="d-flex flex-column gap-3">
+                        {% for rec in recommendations %}
+                        <div class="d-flex gap-3 align-items-center p-2 rounded-3" style="background: rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.05);">
+                            <img src="{{ url_for('static', filename='uploads/' + (rec.image_file if rec.image_file else 'default.png')) }}" 
+                                 class="rounded-3 bg-white shadow-sm" style="width: 50px; height: 50px; object-fit: contain; padding: 4px;">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 fw-bold text-truncate" style="font-size: 12px; max-width: 150px;">{{ rec.name }}</h6>
+                                <p class="mb-0 text-dark fw-bold" style="font-size: 13px;">{{ currency }} {{ "{:,.0f}".format(rec.discount_price if rec.discount_price > 0 else rec.price) }}</p>
+                            </div>
+                            <a href="{{ url_for('web.add_to_cart', product_id=rec.id) }}" class="btn btn-sm btn-dark rounded-pill shadow-sm" style="font-size: 11px; font-weight: bold;"><i class="bi bi-plus-lg"></i> Add</a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="mt-4 border-top pt-4">
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="text-muted">Subtotal</span>
+                        <h5 class="fw-bold">{{ currency }} {{ "{:,.0f}".format(total_price if total_price else 0) }}</h5>
+                    </div>
+                    <a href="{{ url_for('web.checkout') }}" class="btn btn-dark w-100 py-3 fw-bold rounded-3">Proceed to Checkout</a>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-bag-x text-muted opacity-25" style="font-size: 80px;"></i>
+                    <p class="mt-4 text-muted fw-bold">Your cart is empty</p>
+                    <a href="{{ url_for('web.collection') }}" class="btn btn-outline-dark mt-2 px-4 rounded-pill">Start Shopping</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="container pb-5 mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="mb-3">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category if category in ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'] else 'info' }} border-0 rounded-3 shadow-sm mb-2" role="alert">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="mt-5 pt-5 pb-4" style="background: #fafafa; border-top: 1px solid #eee;">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-4">
+                    <a class="navbar-brand d-flex align-items-center mb-4" href="/">
+                        <img src="https://img.icons8.com/color/48/shopping-cart-loaded.png" width="32" class="me-2">
+                        <span class="fs-4 fw-bold" style="color: var(--primary-dark);">SwiftCart</span>
+                    </a>
+                    <p class="text-muted mb-4" style="line-height: 1.8; max-width: 300px;">
+                        The most premium e-commerce platform for high-end gadgets and lifestyle products. Quality meets elegance.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="btn btn-outline-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="btn btn-outline-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="btn btn-outline-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;"><i class="bi bi-twitter-x"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 class="fw-bold mb-4">Marketplace</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small">
+                        <li><a href="{{ url_for('web.collection') }}" class="text-muted text-decoration-none hover-orange">All Products</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none hover-orange">Hot Deals</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none hover-orange">New Arrivals</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 class="fw-bold mb-4">Support</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small">
+                        <li><a href="#" class="text-muted text-decoration-none hover-orange">Help Center</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none hover-orange">Shipping Info</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none hover-orange">Refund Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h6 class="fw-bold mb-4">Newsletter</h6>
+                    <p class="text-muted small mb-4">Get the latest updates on new arrivals and exclusive offers.</p>
+                    <div class="input-group">
+                        <input type="text" class="form-control border-0 bg-white" placeholder="Enter email" style="border-radius: 12px 0 0 12px; padding: 12px 20px;">
+                        <button class="btn btn-dark px-4" style="border-radius: 0 12px 12px 0;">Join</button>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-5 opacity-50">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 text-muted small">
+                <span>© 2026 SwiftCart. All prices in {{ currency }} ({{ currency_code }}). No USD.</span>
+                <div class="d-flex gap-4">
+                    <a href="#" class="text-muted text-decoration-none">Terms</a>
+                    <a href="#" class="text-muted text-decoration-none">Privacy</a>
+                    <a href="#" class="text-muted text-decoration-none">Cookies</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Real-time Search Logic
+        const headerSearch = document.getElementById('headerSearch');
+
+        headerSearch.addEventListener('input', function() {
+            const query = this.value;
+            
+            if (query.length > 2) {
+                fetch(`/search?q=${query}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        console.log("Search results:", data.products);
+                    });
+            }
+        });
+
+        // Trigger search on Enter
+        headerSearch.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const query = this.value;
+                window.location.href = `{{ url_for('web.collection') }}?q=${query}`;
+            }
+        });
+
+        // 🌙 Dark/Light Mode Theme Toggle Logic
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        const body = document.body;
+
+        // Apply saved theme on page load
+        if(localStorage.getItem('theme') === 'dark'){
+            body.classList.add('dark-mode');
+            themeIcon.classList.replace('bi-moon-fill', 'bi-sun-fill');
+            themeText.innerText = 'Light';
+        }
+
+        themeToggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            body.classList.toggle('dark-mode');
+            if(body.classList.contains('dark-mode')){
+                localStorage.setItem('theme', 'dark');
+                themeIcon.classList.replace('bi-moon-fill', 'bi-sun-fill');
+                themeText.innerText = 'Light';
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeIcon.classList.replace('bi-sun-fill', 'bi-moon-fill');
+                themeText.innerText = 'Dark';
+            }
+        });
+    </script>
+    
+    <!-- 📱 Glowing WhatsApp Floating Button -->
+    <a href="https://wa.me/923220983176?text=Assalam-o-Alaikum!%20I%20am%20interested%20in%20your%20products." 
+       class="whatsapp-float" 
+       target="_blank" 
+       rel="noopener noreferrer"
+       title="Chat with us on WhatsApp">
+        <i class="bi bi-whatsapp"></i>
+    </a>
+</body>
+</html>

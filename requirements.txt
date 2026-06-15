@@ -1,0 +1,8 @@
+Flask
+Flask-SQLAlchemy
+Flask-SocketIO
+PyMySQL
+python-dotenv
+PyQt5
+requests
+matplotlib
